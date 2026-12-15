@@ -27,6 +27,7 @@ completions.
 * [Documenting commands](#documenting-commands)
 * [Validating arguments](#validating-arguments)
 * [Parsing arguments](#parsing-arguments)
+* [Parsing arguments in other languages](#parsing-arguments-in-other-languages)
 * [Raw arguments](#raw-arguments)
 * [Completions](#completions)
 * [Nested subcommands](#nested-subcommands)
@@ -337,7 +338,34 @@ Two things to keep in mind:
   empty array, bash 5.0 errors, and zsh cannot use it at all.
 - Arguments that accept multiple values (`[rest]...`, and the default `args`
   when a script has no `Usage` comment) are joined with a single space, so
-  element boundaries are lost. Use `"$@"` when boundaries matter.
+  element boundaries are lost. Use `"$@"` or
+  [`_HAT_ARGS_JSON`](#parsing-arguments-in-other-languages) when boundaries
+  matter.
+
+## Parsing arguments in other languages
+
+`sub` also sets `_HAT_ARGS_JSON`, which holds the parsed arguments as JSON in
+the shape that `util.parseArgs` returns in Node and Bun:
+
+- `values`: `true` for each flag that was passed, and a string for each
+  `--name=VALUE` option that was passed.
+- `positionals`: positional arguments in order, followed by every value of a
+  `[rest]...` argument, each as its own element.
+
+A TypeScript script for Bun reads it with `JSON.parse`:
+
+```ts
+#!/usr/bin/env bun
+//
+// Summary: Say hello
+//
+// Usage: {cmd} <name> [--spanish]
+
+const { values, positionals } = JSON.parse(process.env._HAT_ARGS_JSON!);
+const [name] = positionals;
+
+console.log(values.spanish ? `¡Hola, ${name}!` : `Hello, ${name}!`);
+```
 
 ## Raw arguments
 

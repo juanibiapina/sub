@@ -8,4 +8,5 @@ edition = "2021"
 [dependencies]
 chumsky = "*"
 clap = { version = "*", features = ["string", "derive"] }
+serde_json = "*"
 xdg = "*"

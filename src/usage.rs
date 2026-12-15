@@ -3,6 +3,7 @@ extern crate clap;
 use chumsky::prelude::*;
 use clap::{Command, Arg};
 use clap::error::{ContextKind, ContextValue};
+use clap::parser::ValueSource;
 
 use std::path::Path;
 use std::collections::HashMap;
@@ -167,6 +168,11 @@ fn shell_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\\''"))
 }
 
+pub struct ParsedArgs {
+    pub kv: String,
+    pub json: String,
+}
+
 pub struct Usage {
     command: Command,
     completions: HashMap<String, CompletionType>,
@@ -241,26 +247,44 @@ impl Usage {
         name
     }
 
-    pub fn parse_into_kv(&self, args: &Vec<String>) -> Result<String> {
+    pub fn parse_args(&self, args: &Vec<String>) -> Result<ParsedArgs> {
         let clap_args = self.command.clone().get_matches_from(args);
 
         let mut args_parts = Vec::<String>::new();
+        let mut positionals = Vec::<serde_json::Value>::new();
+        let mut values = serde_json::Map::new();
 
         for arg in self.command.get_arguments() {
-            if let Some(values) = clap_args.get_raw(arg.get_id().as_str()) {
-                args_parts.push(shell_quote(arg.get_id().as_str()));
+            let id = arg.get_id().as_str();
 
+            if let Some(raw_values) = clap_args.get_raw(id) {
                 let mut value_parts = Vec::new();
 
-                for v in values {
+                for v in raw_values {
                     value_parts.push(v.to_str().ok_or(Error::InvalidUTF8)?.to_string());
                 }
 
+                args_parts.push(shell_quote(id));
                 args_parts.push(shell_quote(&value_parts.join(" ")));
+
+                if arg.is_positional() {
+                    positionals.extend(value_parts.into_iter().map(serde_json::Value::String));
+                } else if arg.get_num_args().is_some_and(|n| !n.takes_values()) {
+                    if clap_args.value_source(id) == Some(ValueSource::CommandLine) {
+                        values.insert(id.to_owned(), serde_json::Value::Bool(true));
+                    }
+                } else if let Some(value) = value_parts.into_iter().next() {
+                    values.insert(id.to_owned(), serde_json::Value::String(value));
+                }
             }
         }
 
-        Ok(args_parts.join(" "))
+        let json = serde_json::json!({ "values": values, "positionals": positionals }).to_string();
+
+        Ok(ParsedArgs {
+            kv: args_parts.join(" "),
+            json,
+        })
     }
 }
 

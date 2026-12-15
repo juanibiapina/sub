@@ -7,6 +7,9 @@
 - Add support for `//` comment headers, so commands written in TypeScript (Bun), Rust,
   Zig and other languages with `//` comments can declare Summary, Usage,
   Options and extended documentation
+- Add `_<NAME>_ARGS_JSON` with the parsed arguments in the shape of
+  `util.parseArgs`, so commands in TypeScript (Bun) and other languages can
+  read them with `JSON.parse`
 
 ## v2.3.1 - 29.07.2026
 

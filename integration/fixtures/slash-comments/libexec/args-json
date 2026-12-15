@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+//
+// Usage: {cmd} <name> [--title=TITLE] [rest]...
+
+const { values, positionals } = JSON.parse(process.env._MAIN_ARGS_JSON);
+
+console.log(values.title);
+for (const positional of positionals) {
+  console.log(positional);
+}

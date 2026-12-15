@@ -133,7 +133,10 @@ impl<'a> Command for FileCommand<'a> {
 
         command.env(format!("_{}_ROOT", self.config.name.to_uppercase()), &self.config.root);
         command.env(format!("_{}_CACHE", self.config.name.to_uppercase()), &self.config.cache_directory);
-        command.env(format!("_{}_ARGS", self.config.name.to_uppercase()), &self.usage.parse_into_kv(&self.args)?);
+        let parsed_args = self.usage.parse_args(&self.args)?;
+
+        command.env(format!("_{}_ARGS", self.config.name.to_uppercase()), &parsed_args.kv);
+        command.env(format!("_{}_ARGS_JSON", self.config.name.to_uppercase()), &parsed_args.json);
 
         let status = match command.status() {
             Ok(status) => status,
