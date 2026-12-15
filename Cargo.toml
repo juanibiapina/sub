@@ -8,6 +8,4 @@ edition = "2021"
 [dependencies]
 chumsky = "*"
 clap = { version = "*", features = ["string", "derive"] }
-lazy_static = "*"
-regex = "*"
 xdg = "*"

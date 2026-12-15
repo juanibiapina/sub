@@ -1,4 +1,3 @@
-extern crate regex;
 extern crate clap;
 
 use chumsky::prelude::*;

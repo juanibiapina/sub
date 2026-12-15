@@ -1,7 +1,3 @@
-extern crate regex;
-
-use regex::Regex;
-
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -39,12 +35,6 @@ pub struct Docs {
 }
 
 pub fn extract_docs(path: &Path) -> Docs {
-    lazy_static! {
-        static ref SUMMARY_RE: Regex = Regex::new(r"^ Summary: (.*)$").unwrap();
-        static ref INDENTED_RE: Regex = Regex::new(r"^ ( .*)$").unwrap();
-        static ref EXTENDED_RE: Regex = Regex::new(r"^ (.*)$").unwrap();
-    }
-
     let comment_block = extract_initial_comment_block(path);
 
     let mut summary = None;
@@ -60,11 +50,9 @@ pub fn extract_docs(path: &Path) -> Docs {
                 continue;
             }
 
-            if let Some(caps) = SUMMARY_RE.captures(line) {
-                if let Some(m) = caps.get(1) {
-                    summary = Some(m.as_str().trim().to_owned());
-                    continue;
-                }
+            if let Some(text) = line.strip_prefix(" Summary: ") {
+                summary = Some(text.trim().to_owned());
+                continue;
             }
 
             if line.starts_with(" Usage:") {
@@ -77,12 +65,10 @@ pub fn extract_docs(path: &Path) -> Docs {
                 continue;
             }
 
-            if let Some(caps) = EXTENDED_RE.captures(line) {
-                if let Some(m) = caps.get(1) {
-                    description.push(m.as_str().trim().to_owned());
-                    mode = Mode::Description;
-                    continue;
-                }
+            if let Some(text) = line.strip_prefix(" ") {
+                description.push(text.trim().to_owned());
+                mode = Mode::Description;
+                continue;
             }
         }
 
@@ -91,11 +77,9 @@ pub fn extract_docs(path: &Path) -> Docs {
                 mode = Mode::Out;
             }
 
-            if let Some(caps) = INDENTED_RE.captures(line) {
-                if let Some(m) = caps.get(1) {
-                    options.push(m.as_str().trim().to_owned());
-                    continue;
-                }
+            if let Some(text) = line.strip_prefix("  ") {
+                options.push(text.trim().to_owned());
+                continue;
             }
         }
 
@@ -105,11 +89,9 @@ pub fn extract_docs(path: &Path) -> Docs {
                 continue;
             }
 
-            if let Some(caps) = EXTENDED_RE.captures(line) {
-                if let Some(m) = caps.get(1) {
-                    description.push(m.as_str().trim().to_owned());
-                    continue;
-                }
+            if let Some(text) = line.strip_prefix(" ") {
+                description.push(text.trim().to_owned());
+                continue;
             }
         }
     }
