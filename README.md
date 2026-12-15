@@ -251,6 +251,23 @@ file. The special comments are:
 - Extended documentation: Any other comment lines in this initial block will be
   considered part of the extended documentation.
 
+Scripts in languages that use `//` for comments, like TypeScript with Bun,
+Rust or Zig, can write the same block with `//`. `sub` picks the comment style
+from the first line after the shebang, and every special comment works the same
+way in both styles:
+
+```ts
+#!/usr/bin/env bun
+//
+// Summary: Clone a project locally
+//
+// Usage: {cmd} <url>
+//
+// Extended documentation here.
+
+console.log(`Cloning ${process.argv[2]}`);
+```
+
 ## Validating arguments
 
 `sub` automatically validates arguments to scripts based on the `Usage`

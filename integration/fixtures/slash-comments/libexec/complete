@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+//
+// Usage: {cmd} <name>
+// Options:
+//   name (script): A name
+
+if (process.env._MAIN_COMPLETE === "true") {
+  console.log("Alice");
+  console.log("Bob");
+  process.exit(0);
+}

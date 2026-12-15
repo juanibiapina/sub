@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+//
+// Summary: Clones a project locally
+//
+// Usage: {cmd} <url> [--depth=DEPTH]
+//
+// Options:
+//   url (`echo https://example.com/repo`): Repository URL
+//   depth: History depth
+//
+// Clones the repository at the given URL.
+//
+// Extended documentation here.
+
+console.log(process.argv.slice(2).join(" "));
+console.log(process.env._MAIN_ARGS);

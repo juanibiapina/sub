@@ -65,7 +65,7 @@ fn option_parser() -> impl Parser<char, OptionSpec, Error = Simple<char>> {
 }
 
 fn usage_parser() -> impl Parser<char, UsageLang, Error = Simple<char>> {
-    let prefix = just("# Usage:").padded();
+    let prefix = just("Usage:").padded();
 
     let cmd_token = just("{cmd}").padded();
 
@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn parse_without_rest() {
-        let input = "# Usage: {cmd} <name> <m2-_m> -f --long [opt] [-o] [--longopt] [--value=VALUE] [--exclusive=EXCLUSIVE]!";
+        let input = " Usage: {cmd} <name> <m2-_m> -f --long [opt] [-o] [--longopt] [--value=VALUE] [--exclusive=EXCLUSIVE]!";
         let result = usage_parser().parse(input).unwrap();
         assert_eq!(result, UsageLang {
             arguments: vec![
@@ -124,7 +124,7 @@ mod tests {
 
     #[test]
     fn parse_with_rest() {
-        let input = "# Usage: {cmd} <name> [opt] [rest]...";
+        let input = " Usage: {cmd} <name> [opt] [rest]...";
         let result = usage_parser().parse(input).unwrap();
         assert_eq!(result, UsageLang {
             arguments: vec![

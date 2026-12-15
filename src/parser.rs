@@ -6,22 +6,22 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-fn extract_initial_comment_block(path: &Path) -> String {
+const COMMENT_MARKERS: [&str; 2] = ["//", "#"];
+
+fn extract_initial_comment_block(path: &Path) -> Vec<String> {
     let file = File::open(path).unwrap();
 
-    let mut lines = Vec::new();
+    let mut lines = BufReader::new(file).lines().map(|line| line.unwrap()).peekable();
 
-    for line in BufReader::new(file).lines() {
-        let line = line.unwrap();
-
-        if line.starts_with("#") {
-            lines.push(line);
-        } else {
-            break;
-        }
+    if lines.peek().is_some_and(|line| line.starts_with("#!")) {
+        lines.next();
     }
 
-    lines.join("\n")
+    let Some(marker) = lines.peek().and_then(|line| COMMENT_MARKERS.iter().find(|marker| line.starts_with(*marker))) else {
+        return Vec::new();
+    };
+
+    lines.map_while(|line| line.strip_prefix(marker).map(str::to_owned)).collect()
 }
 
 #[derive(PartialEq)]
@@ -40,9 +40,9 @@ pub struct Docs {
 
 pub fn extract_docs(path: &Path) -> Docs {
     lazy_static! {
-        static ref SUMMARY_RE: Regex = Regex::new(r"^# Summary: (.*)$").unwrap();
-        static ref INDENTED_RE: Regex = Regex::new(r"^# ( .*)$").unwrap();
-        static ref EXTENDED_RE: Regex = Regex::new(r"^# (.*)$").unwrap();
+        static ref SUMMARY_RE: Regex = Regex::new(r"^ Summary: (.*)$").unwrap();
+        static ref INDENTED_RE: Regex = Regex::new(r"^ ( .*)$").unwrap();
+        static ref EXTENDED_RE: Regex = Regex::new(r"^ (.*)$").unwrap();
     }
 
     let comment_block = extract_initial_comment_block(path);
@@ -54,9 +54,9 @@ pub fn extract_docs(path: &Path) -> Docs {
 
     let mut mode = Mode::Out;
 
-    for line in comment_block.lines() {
+    for line in comment_block.iter().map(String::as_str) {
         if mode == Mode::Out {
-            if line == "#" {
+            if line.is_empty() {
                 continue;
             }
 
@@ -67,12 +67,12 @@ pub fn extract_docs(path: &Path) -> Docs {
                 }
             }
 
-            if line.starts_with("# Usage:") {
+            if line.starts_with(" Usage:") {
                 usage = Some(line.to_owned());
                 continue;
             }
 
-            if line == "# Options:" {
+            if line == " Options:" {
                 mode = Mode::Options;
                 continue;
             }
@@ -87,7 +87,7 @@ pub fn extract_docs(path: &Path) -> Docs {
         }
 
         if mode == Mode::Options {
-            if line == "#" {
+            if line.is_empty() {
                 mode = Mode::Out;
             }
 
@@ -100,7 +100,7 @@ pub fn extract_docs(path: &Path) -> Docs {
         }
 
         if mode == Mode::Description {
-            if line == "#" {
+            if line.is_empty() {
                 description.push("".to_owned());
                 continue;
             }
@@ -127,7 +127,7 @@ pub fn provides_completions(path: &Path) -> bool {
 
     for line in BufReader::new(file).lines() {
         let line = line.unwrap();
-        if line == "# Provide completions" {
+        if COMMENT_MARKERS.iter().any(|marker| line.strip_prefix(marker) == Some(" Provide completions")) {
             return true;
         }
     }

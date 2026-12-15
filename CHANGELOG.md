@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add support for `//` comment headers, so commands written in TypeScript (Bun), Rust,
+  Zig and other languages with `//` comments can declare Summary, Usage,
+  Options and extended documentation
+
 ## v2.3.1 - 29.07.2026
 
 - Security fix: argument values in `_<NAME>_ARGS` are now single quoted. Until

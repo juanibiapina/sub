@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+//
+// Summary: Uses the old completion system
+//
+// Provide completions
+
+if (process.argv[2] === "--complete") {
+  console.log("comp1");
+  console.log("comp2");
+}
