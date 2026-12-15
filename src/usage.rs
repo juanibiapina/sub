@@ -251,7 +251,7 @@ impl Usage {
         let clap_args = self.command.clone().get_matches_from(args);
 
         let mut args_parts = Vec::<String>::new();
-        let mut positionals = Vec::<serde_json::Value>::new();
+        let mut positionals = Vec::<String>::new();
         let mut values = serde_json::Map::new();
 
         for arg in self.command.get_arguments() {
@@ -268,22 +268,20 @@ impl Usage {
                 args_parts.push(shell_quote(&value_parts.join(" ")));
 
                 if arg.is_positional() {
-                    positionals.extend(value_parts.into_iter().map(serde_json::Value::String));
+                    positionals.extend(value_parts);
                 } else if arg.get_num_args().is_some_and(|n| !n.takes_values()) {
                     if clap_args.value_source(id) == Some(ValueSource::CommandLine) {
-                        values.insert(id.to_owned(), serde_json::Value::Bool(true));
+                        values.insert(id.to_owned(), true.into());
                     }
                 } else if let Some(value) = value_parts.into_iter().next() {
-                    values.insert(id.to_owned(), serde_json::Value::String(value));
+                    values.insert(id.to_owned(), value.into());
                 }
             }
         }
 
-        let json = serde_json::json!({ "values": values, "positionals": positionals }).to_string();
-
         Ok(ParsedArgs {
             kv: args_parts.join(" "),
-            json,
+            json: serde_json::json!({ "values": values, "positionals": positionals }).to_string(),
         })
     }
 }
